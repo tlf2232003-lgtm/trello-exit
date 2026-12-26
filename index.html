@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'none';">
+  <title>TrelloExit — Offline 2027 Trello Price Hike Calculator &amp; Board JSON Inventory</title>
+  <meta name="description" content="Calculate your exact Trello Standard (+20–25%) or Premium (+20%) renewal jump starting Feb 1, 2027 and audit board JSON lists, checklists, and attachment URLs 100% offline with zero upload.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TrelloExit — Offline 2027 Trello Price Hike Calculator &amp; Board JSON Inventory">
+  <meta property="og:description" content="Calculate your exact Trello Standard (+20–25%) or Premium (+20%) renewal jump starting Feb 1, 2027 and audit board JSON lists, checklists, and attachment URLs 100% offline with zero upload.">
+  <meta property="og:image" content="assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="assets/og-image.png">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="badge-row">
+      <span class="badge ok">100% Offline • Strict CSP (connect-src 'none')</span>
+      <span class="badge warn">Renewals On/After Feb 1, 2027</span>
+      <span class="badge">Board JSON &amp; Attachment-Link Inventory</span>
+    </div>
+
+    <h1>Model Your 2027 Trello Renewal Jump &amp; Audit Board JSON Offline</h1>
+    <p class="sub">
+      Atlassian announced updated Trello pricing taking effect on your <strong>next renewal on or after February 1, 2027</strong>: Standard moves from $60→<strong>$72/user/yr</strong> annual ($6→$7.50/mo monthly) and Premium moves from $119.99→<strong>$144/user/yr</strong> annual ($12.50→$15/mo monthly). Check your exact renewal impact and audit board JSON exports locally before migrating — zero uploads.
+    </p>
+
+    <div class="info-grid">
+      <div class="card">
+        <h3>Not Everyone Increases on Feb 1</h3>
+        <p>Changes apply at your <strong>next renewal on or after 2027-02-01</strong>. For example, an annual plan renewed on 2026-11-01 stays on the old rate until 2027-11-01. Existing Premium PO customers and Enterprise are outside this notice.</p>
+      </div>
+      <div class="card">
+        <h3>Honest Converter Landscape</h3>
+        <p>Free converters already exist — including <strong>Planka</strong> (native single-board JSON import), <code>trello2md</code>, <code>trello-json-to-markdown</code>, and Breeze's JSON-to-Excel/CSV tool. TrelloExit combines renewal-date modeling with a local pre-migration inventory.</p>
+      </div>
+      <div class="card">
+        <h3>Known Trello JSON Limits</h3>
+        <p>Per Planka docs, Trello's default JSON export caps <code>actions</code> at <strong>1,000</strong> and does not include users or attachment binaries. TrelloExit flags hit caps and catalogs attachment URLs — it does <strong>not</strong> download attachment files.</p>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">1. Renewal Date &amp; Seat Cost Calculator</h3>
+        <div class="controls-grid">
+          <div>
+            <label for="optSeats">Paid Seats</label>
+            <input id="optSeats" type="number" min="1" step="1" value="15">
+          </div>
+          <div>
+            <label for="optPlan">Current Trello Plan</label>
+            <select id="optPlan">
+              <option value="standard_annual">Standard Annual ($60 → $72/yr)</option>
+              <option value="standard_monthly">Standard Monthly ($6 → $7.50/mo)</option>
+              <option value="premium_annual">Premium Annual ($119.99 → $144/yr)</option>
+              <option value="premium_monthly">Premium Monthly ($12.50 → $15/mo)</option>
+            </select>
+          </div>
+          <div>
+            <label for="optRenewalDate">Your Next Renewal Date</label>
+            <input id="optRenewalDate" type="date" value="2027-02-15">
+          </div>
+        </div>
+        <div id="renewalBox" style="margin-top:12px;padding:12px;background:#0c1326;border:1px solid #263457;border-radius:8px;font-size:13px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px;">2. Editable Alternative Comparison (1-Year)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Alternative (Editable)</th>
+                <th class="num">$/Seat/Mo</th>
+                <th class="num">Flat $/Mo</th>
+                <th class="num">1-Yr Cost</th>
+                <th class="num">Diff vs New Trello</th>
+              </tr>
+            </thead>
+            <tbody id="altTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px;">
+      <h3 style="margin-bottom:10px;">3. Audit Trello Board JSON Export Offline (Lists, Checklists, 1,000-Action Cap &amp; Attachment Links)</h3>
+      <textarea id="jsonInput" placeholder="Paste Trello Board JSON (Board Menu → Print, export, and share → Export as JSON) or select .json file(s)..."></textarea>
+      <div class="btn-row">
+        <button id="btnSample" class="primary" type="button">Load Synthetic Trello Board JSON</button>
+        <button id="btnAudit" type="button">Audit Board JSON</button>
+        <label class="btn" style="margin:0;">
+          Select Board .json File(s)
+          <input id="fileInput" type="file" accept=".json,application/json" multiple style="display:none">
+        </label>
+      </div>
+    </div>
+
+    <div id="actionCapNotice" class="notice" style="display:none;">
+      <strong>1,000-Action Export Cap Detected:</strong> At least one board JSON contains 1,000 actions — Trello's default JSON export truncates older comments/activity beyond 1,000 actions. Keep a backup or use the Trello API if you need full comment history.
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat"><div class="k">Boards Audited</div><div id="stBoards" class="v">0</div></div>
+      <div class="stat"><div class="k">Lists (Open/Total)</div><div id="stLists" class="v">0/0</div></div>
+      <div class="stat ok"><div class="k">Cards (Open/Total)</div><div id="stCards" class="v">0/0</div></div>
+      <div class="stat"><div class="k">Checklists (Items)</div><div id="stChecklists" class="v">0 (0)</div></div>
+      <div class="stat warn"><div class="k">Attachment Links</div><div id="stAttachments" class="v">0</div></div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
+        <strong style="font-size:15px;">4. Audited Cards &amp; Migration Exports</strong>
+        <div class="btn-row" style="margin-top:0;">
+          <button id="btnExportCards" class="primary" type="button">Export Cards CSV</button>
+          <button id="btnExportAtts" type="button">Export Attachment Links CSV (Pro)</button>
+          <button id="btnExportMd" type="button">Export Summary (.md)</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Board</th>
+              <th>List</th>
+              <th>Card</th>
+              <th>Checklists</th>
+              <th class="num">Attachments</th>
+            </tr>
+          </thead>
+          <tbody id="cardTableBody">
+            <tr><td colspan="5" style="text-align:center;color:#9fb0d6;padding:24px;">Load the synthetic Trello board JSON or drop your local .json export to audit offline.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="pro-box">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <strong style="font-size:15px;color:#fbbf24;">TrelloExit Pro Offline Kit — $15 One-Time</strong>
+          <p style="margin:4px 0 0;font-size:13px;color:#cbd5e1;">
+            Free mode runs the full renewal calculator and single-board preview (up to 50 cards exported). Unlock Pro for multi-board batch JSON auditing, unlimited cards CSV, and the full attachment-URL manifest CSV.
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="unlockInput" type="text" placeholder="TRELLO-PRO-XXXX" style="width:175px;">
+          <button id="btnUnlock" class="amber" type="button">Unlock Pro</button>
+        </div>
+      </div>
+      <div id="proStatus" style="margin-top:8px;font-size:12px;color:#9fb0d6;">Free tier active (single board, 50-card CSV preview).</div>
+    </div>
+
+    <div class="faq">
+      <details>
+        <summary>Can TrelloExit download the actual files attached to my Trello cards?</summary>
+        <p>No. Trello's board JSON export only includes attachment metadata and URLs (not binary files), and TrelloExit runs 100% offline with <code>connect-src 'none'</code>. It generates an attachment-link manifest so you can audit which cards hold files before migrating.</p>
+      </details>
+      <details>
+        <summary>Does switching from monthly to annual lock in old pricing?</summary>
+        <p>Atlassian's official pricing-changes page notes that annual billing has a lower effective monthly cost than monthly billing (for example, $72/yr Standard annual vs $90/yr on the new monthly rate), and that new prices apply on renewals on or after Feb 1, 2027. Always verify your own workspace billing page.</p>
+      </details>
+    </div>
+
+    <footer>
+      TrelloExit runs 100% locally in your browser with zero uploads. Independent tool — not affiliated with Atlassian or Trello.
+    </footer>
+  </div>
+
+  <script src="assets/affiliates.js"></script>
+  <script src="assets/trelloexit.js"></script>
+</body>
+</html>
