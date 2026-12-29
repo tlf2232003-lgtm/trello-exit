@@ -276,9 +276,6 @@
     return lines.join('\n');
   }
 
-  function validateUnlockCode(code) {
-    return /^TRELLO-PRO-[A-Z0-9]{4,16}$/i.test(String(code || '').trim());
-  }
 
   return {
     CONFIG: CONFIG,
@@ -290,8 +287,7 @@
     auditBoards: auditBoards,
     buildCardsCsv: buildCardsCsv,
     buildAttachmentsCsv: buildAttachmentsCsv,
-    buildSummaryMd: buildSummaryMd,
-    validateUnlockCode: validateUnlockCode
+    buildSummaryMd: buildSummaryMd
   };
 });
 
@@ -301,7 +297,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     const api = window.TrelloExit;
     if (!api) return;
     const $ = function (id) { return document.getElementById(id); };
-    let unlocked = !!api.CONFIG.isPro;
+    let unlocked = (typeof window !== "undefined" && !!window.TRELLO_EXIT_CONFIG && window.TRELLO_EXIT_CONFIG.offlinePro === true);
     let alts = api.DEFAULT_ALTERNATIVES.map(function (a) { return Object.assign({}, a); });
     let lastRenewal = null;
     let lastAudit = null;
@@ -397,8 +393,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       if (!files.length) return;
       const allowed = unlocked ? files : files.slice(0, 1);
       if (!unlocked && files.length > 1) {
-        $('proStatus').textContent = 'Free tier audits 1 board JSON at a time. Unlock Pro for multi-board batch audit.';
-        $('proStatus').style.color = '#fbbf24';
+        $('pro-feature-note').textContent = 'Free tier audits 1 board JSON at a time. Unlock Pro for multi-board batch audit.';
       }
       Promise.all(allowed.map(function (f) { return f.text(); })).then(function (texts) {
         $('jsonInput').value = texts[0] || '';
@@ -413,8 +408,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     $('btnExportAtts').addEventListener('click', function () {
       if (!lastAudit) return;
       if (!unlocked) {
-        $('proStatus').textContent = 'Attachment URL manifest CSV export is a Pro feature. Unlock with TRELLO-PRO-XXXX.';
-        $('proStatus').style.color = '#fbbf24';
+        $('pro-feature-note').textContent = 'Attachment URL manifest CSV export is a Pro feature. Get the Pro offline package.';
         return;
       }
       dl('trello-attachment-links.csv', api.buildAttachmentsCsv(lastAudit), 'text/csv;charset=utf-8');
@@ -424,22 +418,39 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined') {
       dl('trello-exit-report.md', api.buildSummaryMd(lastRenewal, lastAudit), 'text/markdown;charset=utf-8');
     });
 
-    $('btnUnlock').addEventListener('click', function () {
-      if (api.validateUnlockCode($('unlockInput').value)) {
-        unlocked = true;
-        $('proStatus').textContent = 'PRO UNLOCKED — Multi-board batch audit & full attachment-link CSV enabled.';
-        $('proStatus').style.color = '#34d399';
-      } else {
-        $('proStatus').textContent = 'Invalid code format. Expected TRELLO-PRO-XXXX.';
-        $('proStatus').style.color = '#f87171';
-      }
-    });
 
-    if (unlocked) {
-      $('proStatus').textContent = 'PRO OFFLINE EDITION — Multi-board batch audit & full exports pre-unlocked.';
-      $('proStatus').style.color = '#34d399';
-    }
 
     renderRenewal();
   });
 }
+
+;(function () {
+  function renderProPurchase() {
+    var cfg = window.TRELLO_EXIT_CONFIG || {};
+    var box = document.getElementById("pro-purchase");
+    if (!box) return;
+    var price = cfg.proPriceLabel || ("$" + (cfg.proPriceUsd || cfg.priceUsd));
+    if (!/one[ -]?time/i.test(price)) price += " one-time";
+    document.getElementById("pro-purchase-price").textContent = price;
+    var target = document.getElementById("pro-checkout");
+    target.textContent = "";
+    var url = typeof cfg.checkoutUrl === "string" ? cfg.checkoutUrl.trim() : "";
+    if (url && /^https:\/\//i.test(url)) {
+      var link = document.createElement("a");
+      link.id = "pro-get-link";
+      link.className = "btn";
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Get Pro";
+      target.appendChild(link);
+    } else {
+      target.textContent = "Coming soon on SellApp";
+    }
+    if (cfg.offlinePro === true) {
+      target.textContent = "You are using the Pro offline package.";
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", renderProPurchase);
+  else renderProPurchase();
+})();

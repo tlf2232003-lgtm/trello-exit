@@ -146,12 +146,9 @@
             Free mode runs the full renewal calculator and single-board preview (up to 50 cards exported). Unlock Pro for multi-board batch JSON auditing, unlimited cards CSV, and the full attachment-URL manifest CSV.
           </p>
         </div>
-        <div style="display:flex;gap:8px;align-items:center;">
-          <input id="unlockInput" type="text" placeholder="TRELLO-PRO-XXXX" style="width:175px;">
-          <button id="btnUnlock" class="amber" type="button">Unlock Pro</button>
-        </div>
+<div id="pro-feature-note" role="status" aria-live="polite"></div>
       </div>
-      <div id="proStatus" style="margin-top:8px;font-size:12px;color:#9fb0d6;">Free tier active (single board, 50-card CSV preview).</div>
+    <div id="pro-purchase" class="pro-purchase"><p>Pro offline package: download, extract, and run it locally on your device.</p><p><strong>Pro price: <span id="pro-purchase-price">$15 one-time</span></strong></p><p id="pro-checkout">Coming soon on SellApp</p></div>
     </div>
 
     <div class="faq">
@@ -170,6 +167,7 @@
     </footer>
   </div>
 
+  <script src="assets/config.js"></script>
   <script src="assets/affiliates.js"></script>
   <script src="assets/trelloexit.js"></script>
 </body>
